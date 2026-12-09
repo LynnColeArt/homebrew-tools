@@ -1,13 +1,19 @@
 # Lynn Cole Art Homebrew tap
 
-Install Stick Man on an Apple silicon Mac running macOS 26 Tahoe or later.
+## Stick Man
+
+Install on an Apple silicon Mac running macOS 26 Tahoe or later.
 
 ```sh
-brew install --cask lynncoleart/tools/stick-man
+brew install lynncoleart/tools/stick-man
 ```
 
-Homebrew installs **Stick Man.app** and the `stick-man` command, along with GTK 3 and the libraries the app uses for icons and file types. The app is ad hoc signed. Apple has not notarized this build, so Gatekeeper blocked the quarantined app in our Homebrew first-launch test. A Developer ID-signed, notarized release is needed for a normal first launch. See [Apple's guidance](https://support.apple.com/en-us/102445).
+Homebrew compiles Stick Man locally with Zig 0.16 and installs the GTK runtime dependencies. The build needs Apple's free Command Line Tools for Xcode. If Homebrew reports that they are missing, run `xcode-select --install`.
 
-The cask downloads the versioned archive from [Stick Man Releases](https://github.com/LynnColeArt/stickman/releases). While the upstream repository is private, the cask's download URL is unavailable to Homebrew.
+Run `stick-man` to open the editor. You can also launch the app bundle with `open "$(brew --prefix stick-man)/libexec/Stick Man.app"`.
 
-After publishing a new release, update the version and SHA-256 in `Casks/stick-man.rb` using the release checksum.
+Example projects are in `$(brew --prefix stick-man)/share/stick-man/examples`. The local MCP server is in the adjacent `tools` directory. When configuring that server, pass `--binary` with the absolute path printed by `command -v stick-man`.
+
+The formula uses the versioned source archive from [Stick Man Releases](https://github.com/LynnColeArt/stickman/releases). That archive becomes publicly downloadable when the upstream repository is public.
+
+For a new release, update the URL and SHA-256 in `Formula/stick-man.rb`.

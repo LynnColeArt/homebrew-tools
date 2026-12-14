@@ -1,5 +1,17 @@
 # Lynn Cole Art Homebrew tap
 
+## [Region 127](https://github.com/LynnColeArt/region127)
+
+Build the local AWS emulator and its offline snapshot importer from the versioned source archive on macOS or Linux. The formula verifies the source and Zig 0.16.0 toolchain checksums before compiling. It installs no background service.
+
+```sh
+brew install --build-from-source lynncoleart/tools/region127
+brew test lynncoleart/tools/region127
+region127 serve
+```
+
+The default endpoint is `http://127.0.0.1:9000`. Use `region127-import-go --help` for the importer. See the [quick start and SDK examples](https://github.com/LynnColeArt/region127#run-locally).
+
 ## Stick Man
 
 Install on an Apple silicon Mac running macOS 26 Tahoe or later.

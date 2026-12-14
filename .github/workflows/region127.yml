@@ -1,0 +1,74 @@
+name: Region 127 install test
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            platform: macos-arm64
+          - runner: macos-15-intel
+            platform: macos-amd64
+          - runner: ubuntu-24.04
+            platform: linux-amd64
+          - runner: ubuntu-24.04-arm
+            platform: linux-arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    steps:
+      - name: Set up Homebrew and the tap
+        uses: Homebrew/actions/setup-homebrew@9938643fc0d849caeb9950072e7d54294e160eb2
+        with:
+          stable: true
+
+      - name: Build from source and exercise the installed commands
+        run: |
+          brew install --build-from-source lynncoleart/tools/region127
+          brew test lynncoleart/tools/region127
+          brew list --versions region127
+
+      - name: Verify the corresponding GitHub archive on the native runner
+        env:
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          version=$(brew list --versions region127 | awk '{print $2}')
+          root="region127-$version-$PLATFORM"
+          url="https://github.com/LynnColeArt/region127/releases/download/v$version"
+          curl -fLsS --retry 3 "$url/SHA256SUMS" -o SHA256SUMS
+          curl -fLsS --retry 3 "$url/$root.tar.gz" -o "$root.tar.gz"
+          awk -v file="$root.tar.gz" '$2 == file' SHA256SUMS | shasum -a 256 -c -
+          tar -xzf "$root.tar.gz"
+          cd "$root"
+          ./region127-import-go --help
+          python3 - <<'PY'
+          import http.client, selectors, subprocess
+
+          with subprocess.Popen(["./region127", "serve", "-addr", "127.0.0.1:0"],
+                                stderr=subprocess.PIPE) as server:
+              try:
+                  with selectors.DefaultSelector() as waiter:
+                      waiter.register(server.stderr, selectors.EVENT_READ)
+                      assert waiter.select(10), "listener timed out"
+                  line = server.stderr.readline().decode()
+                  print(line)
+                  assert line.startswith("region127 listening on 127.0.0.1:"), line
+                  httpd = http.client.HTTPConnection(line.split()[-1], timeout=8)
+                  for method, path, payload in [("PUT", "/books", b""), ("PUT", "/books/key", b"sample"),
+                                                ("GET", "/books/key", b"")]:
+                      httpd.request(method, path, body=payload)
+                      response = httpd.getresponse()
+                      data = response.read()
+                      assert response.status == 200, (response.status, data)
+                  assert data == b"sample"
+                  httpd.close()
+              finally:
+                  server.terminate()
+                  server.wait(timeout=5)
+          PY

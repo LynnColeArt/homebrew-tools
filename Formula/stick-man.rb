@@ -1,8 +1,8 @@
 class StickMan < Formula
   desc "3D modeler for building figures from points and branches"
   homepage "https://github.com/LynnColeArt/stickman"
-  url "https://github.com/LynnColeArt/stickman/releases/download/v0.2.1/stick-man-0.2.1-source.tar.gz"
-  sha256 "847384e52c9f3ae5198d65032efc62e48976ecdd58413f86772b74778e6af380"
+  url "https://github.com/LynnColeArt/stickman/releases/download/v0.3.0/stick-man-0.3.0-source.tar.gz"
+  sha256 "be871ac7a7b42774393b3a08e765243ff74b1127b6e4646d20d645761b5805c3"
   license "MIT"
 
   depends_on "pkgconf" => :build

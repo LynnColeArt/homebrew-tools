@@ -1,8 +1,8 @@
 class StickMan < Formula
   desc "3D modeler for building figures from points and branches"
   homepage "https://github.com/LynnColeArt/stickman"
-  url "https://github.com/LynnColeArt/stickman/releases/download/v0.3.0/stick-man-0.3.0-source.tar.gz"
-  sha256 "be871ac7a7b42774393b3a08e765243ff74b1127b6e4646d20d645761b5805c3"
+  url "https://github.com/LynnColeArt/stickman/releases/download/v0.4.0/stick-man-0.4.0-source.tar.gz"
+  sha256 "f6a4744f3d53f311113458ce45adc4d341ad4fdb86ae563b1d81d93edb29d656"
   license "MIT"
 
   depends_on "pkgconf" => :build
@@ -11,6 +11,7 @@ class StickMan < Formula
   depends_on "librsvg"
   depends_on macos: :tahoe
   depends_on "shared-mime-info"
+  depends_on "zstd"
 
   resource "zig" do
     url "https://ziglang.org/download/0.16.0/zig-aarch64-macos-0.16.0.tar.xz"

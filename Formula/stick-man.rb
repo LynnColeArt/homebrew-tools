@@ -1,8 +1,8 @@
 class StickMan < Formula
   desc "3D modeler for building figures from points and branches"
   homepage "https://github.com/LynnColeArt/stickman"
-  url "https://github.com/LynnColeArt/stickman/releases/download/v0.4.0/stick-man-0.4.0-source.tar.gz"
-  sha256 "f6a4744f3d53f311113458ce45adc4d341ad4fdb86ae563b1d81d93edb29d656"
+  url "https://github.com/LynnColeArt/stickman/releases/download/v0.5.0/stick-man-0.5.0-source.tar.gz"
+  sha256 "1b2b15df1418555918fb552f8248fd50173277e00b9cc3b542dd0fc4608a6cf2"
   license "MIT"
 
   depends_on "pkgconf" => :build
@@ -46,9 +46,10 @@ class StickMan < Formula
     system "/usr/bin/codesign", "--force", "--sign", "-", app
     bin.install_symlink macos/"stick-man"
     pkgshare.install "examples"
-    (pkgshare/"tools").install "tools/stick-man-mcp.py"
     (prefix/"licenses").install "licenses/zig.txt"
     (prefix/"licenses").install "vendor/scoundrill-geometry/LICENSE" => "scoundrill-geometry.txt"
+    (prefix/"licenses").install "vendor/mcp-codec/LICENSE" => "mcp.zig.txt"
+    (prefix/"licenses").install "vendor/mcp-codec/UPSTREAM.txt" => "mcp.zig-upstream.txt"
   end
 
   def caveats

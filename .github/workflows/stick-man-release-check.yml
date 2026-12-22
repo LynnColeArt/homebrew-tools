@@ -1,0 +1,46 @@
+name: Verify Stick Man 0.5.0 Homebrew upgrade
+on:
+  push:
+    branches: [release-check/stick-man-0.5.0]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: macos-26
+    timeout-minutes: 35
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: '1'
+      HOMEBREW_NO_INSTALL_CLEANUP: '1'
+    steps:
+      - name: Verify the upgrade on Apple silicon
+        run: |
+          set -euo pipefail
+          test "$(uname -sm)" = 'Darwin arm64'
+          brew tap lynncoleart/tools
+          tap="$(brew --repository lynncoleart/tools)"
+          git -C "$tap" fetch --depth=3 origin "${GITHUB_SHA}"
+          git -C "$tap" checkout --detach "${GITHUB_SHA}~2"
+          brew install lynncoleart/tools/stick-man
+          test "$(brew list --versions stick-man)" = 'stick-man 0.4.0'
+          work="$RUNNER_TEMP/stickman"
+          mkdir -p "$work"
+          cp "$(brew --prefix stick-man)/share/stick-man/examples/gallery/luna-moth.stick.json" "$work/moth.stick.json"
+          shasum -a 256 "$work/moth.stick.json" > "$work/project.sha256"
+          git -C "$tap" checkout --detach "${GITHUB_SHA}^"
+          brew upgrade lynncoleart/tools/stick-man
+          brew test lynncoleart/tools/stick-man
+          app="$(brew --prefix stick-man)/libexec/Stick Man.app"
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$app/Contents/Info.plist")" = 0.5.0
+          test "$(lipo -archs "$app/Contents/MacOS/stick-man")" = arm64
+          codesign --verify --strict "$app"
+          shasum -a 256 -c "$work/project.sha256"
+          stick-man --render "$work/moth.stick.json" "$work/moth.png"
+          stick-man --ui-smoke "$work/ui"
+          test -s "$work/ui/window.png"
+          printf '%s\n' \
+            '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"brew-smoke","version":"1"}}}' \
+            '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
+            | stick-man --mcp --workspace "$work" > "$work/mcp.jsonl"
+          jq -e -s 'length == 2 and .[0].result.capabilities.resources.subscribe and (.[1].result.tools|length==15)' "$work/mcp.jsonl"
+          test ! -e "$(brew --prefix stick-man)/share/stick-man/tools/stick-man-mcp.py"
+          test -s "$(brew --prefix stick-man)/licenses/mcp.zig.txt"
